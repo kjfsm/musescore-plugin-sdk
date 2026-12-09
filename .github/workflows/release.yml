@@ -48,6 +48,7 @@ jobs:
       - run: pnpm turbo build --filter="./packages/*"
 
       - name: バージョン更新PRの作成 または npm 公開
+        id: changesets
         uses: changesets/action@v1
         with:
           publish: "pnpm release"
@@ -56,3 +57,15 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           # npm provenance を有効化（permissions.id-token: write と連動）
           NPM_CONFIG_PROVENANCE: "true"
+
+      # `published` を条件にすると、npm が publish 済みで souko だけ欠けた版を再実行で埋められない。
+      # changeset が残る push で走らせると、版を上げる前の中身がその版番号で出る。
+      # OIDC の交換は npm 11.5.1 から。
+      - if: steps.changesets.outputs.hasChangesets == 'false'
+        run: npm install -g npm@11 && npm --version
+      - name: souko 公開
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        run: node scripts/publish-souko.mts
+        env:
+          # npm-private/@kjfsm/* への package:read だけのトークン。「既に publish 済みか」の確認に使う。
+          SOUKO_TOKEN: ${{ secrets.SOUKO_TOKEN }}

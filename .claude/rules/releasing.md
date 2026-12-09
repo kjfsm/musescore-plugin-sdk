@@ -51,6 +51,10 @@ paths:
 3. dist-tag の例: `npm dist-tag add @kjfsm/musescore-plugin-sdk-types@<旧版> ms-4.6`。
 4. release ワークフロー（`.github/workflows/release.yml`）は `main` 前提。`release/*` から公開するには workflow を拡張するか CI 上で publish する（provenance 維持のためローカル手動は避ける）。
 
+## 公開先
+
+release ワークフローは同じ版を npm と souko(`https://pkg.souko.kjfsm.net/npm-private/`)の両方へ出す(`scripts/publish-souko.mts`)。どちらも publish 済みの版は飛ばすので、片方だけ失敗したら同じ run を再実行すれば揃う。souko へも OIDC で出し、secret の `SOUKO_TOKEN`(組織の read トークン `kjfsm-read`)は publish 済みかの確認にだけ使う。旧系列を dist-tag 付きで出すときは souko 側も同じ dist-tag にする。
+
 ## helpers の追従
 
 `@kjfsm/musescore-plugin-sdk-helpers` は types を **peer 依存**（`workspace:*`）。types を bump すると changesets により helpers も追従バンプされる。上げ幅は Version Packages PR で確認する。helpers を独立採番のままにするか MuseScore 連動にするかは別途判断する。
