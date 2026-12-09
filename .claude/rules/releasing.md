@@ -53,7 +53,7 @@ paths:
 
 ## 公開先
 
-release ワークフローは同じ版を npm と souko(`https://pkg.souko.kjfsm.net/npm-private/`)の両方へ出す(`scripts/publish-souko.mts`)。どちらも publish 済みの版は飛ばすので、片方だけ失敗したら同じ run を再実行すれば揃う。souko へも OIDC で出し、secret の `SOUKO_TOKEN`(組織の read トークン `kjfsm-read`)は publish 済みかの確認にだけ使う。旧系列を dist-tag 付きで出すときは souko 側も同じ dist-tag にする。
+release ワークフローは同じ版を npm と souko(`https://pkg.souko.kjfsm.net/npm-private/`)の両方へ出す(`scripts/publish-souko.mts`)。npm(`release` の job)と souko(`souko` の job)は別の job で、どちらも publish 済みの版は飛ばす。片方だけ失敗したら、その job を再実行するか、Release を `workflow_dispatch` で走らせれば揃う(dispatch では souko の job だけが動く)。souko へも OIDC で出し、secret の `SOUKO_TOKEN`(組織の read トークン `kjfsm-read`)は publish 済みかの確認にだけ使う。旧系列を dist-tag 付きで出すときは souko 側も同じ dist-tag にする。
 
 ## helpers の追従
 

@@ -20,6 +20,15 @@ async function isPublished(name: string, version: string): Promise<boolean> {
   return Object.hasOwn(versions, version);
 }
 
+// changeset が残る push で出すと、版を上げる前の中身がその版番号で出る。
+const pending = readdirSync(".changeset").filter((f) => f.endsWith(".md") && f !== "README.md");
+if (pending.length > 0) {
+  console.log(
+    `changeset が残っている(${pending.join(", ")})。Version Packages PR のマージ後に出す`,
+  );
+  process.exit(0);
+}
+
 const workdir = mkdtempSync(join(tmpdir(), "publish-souko-"));
 const userconfig = join(workdir, ".npmrc");
 const { host, pathname } = new URL(REGISTRY);
