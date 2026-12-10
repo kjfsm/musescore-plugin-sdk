@@ -46,9 +46,11 @@ writeFileSync(userconfig, `//${host}${pathname}:_authToken=\${SOUKO_TOKEN}\n`);
 function publish(tarball: string, tag: string) {
   // pnpm にも OIDC の交換はあるが、souko 自身のリリースが通しているのは npm(11.5.1 以上)の交換なので、それに合わせる。
   // setup-node が job に NPM_CONFIG_USERCONFIG を入れるので、環境変数ではなく引数で上書きする。
+  // npm は送る前に packument の版を見て断る。souko が上流の npm の packument を返すあいだは写す版が
+  // 全部そこにあるので、--force で外す。上書きは souko が 403 で断る。
   execFileSync(
     "npm",
-    ["publish", tarball, "--registry", SOUKO, "--userconfig", userconfig, "--tag", tag],
+    ["publish", tarball, "--registry", SOUKO, "--userconfig", userconfig, "--tag", tag, "--force"],
     { stdio: "inherit" },
   );
 }
