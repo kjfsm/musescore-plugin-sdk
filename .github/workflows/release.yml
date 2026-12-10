@@ -75,10 +75,19 @@ jobs:
           node-version: "24"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile --prefer-offline
+      # changeset が残っていれば、souko にだけ出す先行版の番号(例: 2.2.0-next-20261210012345)を振る。コミットはしない。
+      - name: 先行版の番号を振る
+        run: |
+          if find .changeset -name '*.md' ! -name README.md | grep -q .; then
+            pnpm changeset version --snapshot next
+          fi
+        env:
+          # @changesets/changelog-github が PR の情報を引く。
+          GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm turbo build --filter="./packages/*"
       # OIDC の交換は npm 11.5.1 から。
       - run: npm install -g npm@11 && npm --version
       - run: node scripts/publish-souko.mts
         env:
-          # npm-private/@kjfsm/* への package:read だけのトークン。「既に publish 済みか」の確認に使う。
+          # npm-private/@kjfsm/* への package:read だけのトークン。souko が持つ版の確認に使う。
           SOUKO_TOKEN: ${{ secrets.SOUKO_TOKEN }}
