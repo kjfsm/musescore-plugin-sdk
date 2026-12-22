@@ -39,7 +39,7 @@ GitHub Actions の `Release` / `Release Dry Run` の二層構成で運用しま�
 | Secret 名 | 用途 |
 | --- | --- |
 | `NPM_TOKEN` | `changeset publish` での npm 認証。`Automation` トークン推奨 |
-| `RELEASE_PAT` | デフォルトの `GITHUB_TOKEN` で作成された PR は他ワークフロー(= `Release Dry Run`)を起動しない仕様の回避策。`contents: write` / `pull-requests: write` を持つ PAT を登録 |
+| `RELEASE_APP_PRIVATE_KEY` | GitHub App `kjfsm-release-bot` の秘密鍵。repository variable の `RELEASE_APP_CLIENT_ID` と合わせて、実行のたびに短命なトークンを発行する |
 
-`RELEASE_PAT` を設定しないと、`Version Packages` PR 上で dry-run が走らずリリースの事前検証が
-スキップされます。
+`Version Packages` PR を App のトークンで作るのは、デフォルトの `GITHUB_TOKEN` で作った PR では
+`Release Dry Run` が起動しないためです。どちらかが未設定だと `Release` の npm 側の job が落ちます。
