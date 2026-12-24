@@ -114,24 +114,25 @@ export const run = definePlugin({
 
 ## CI / リリース設定
 
-### 必要なリポジトリシークレット
+### npm への公開
 
-| シークレット名 | 用途 | 設定方法 |
-|---|---|---|
-| `RELEASE_APP_PRIVATE_KEY` | リリース用 GitHub App の秘密鍵 | 後述 |
-| `NPM_TOKEN` | npm へのパッケージ公開 | npm の Access Tokens ページで `Automation` タイプのトークンを生成し設定する |
+npm へは Trusted Publisher(OIDC)で公開するので、npm のトークンは持ちません。npmjs.com の `@kjfsm/musescore-plugin-sdk-types` と `@kjfsm/musescore-plugin-sdk-helpers` の Settings に、次の値で登録してあります。
 
-### リリースに GitHub App を使う理由
+| 項目 | 値 |
+|---|---|
+| Publisher | GitHub Actions |
+| Organization or user | `kjfsm` |
+| Repository | `musescore-plugin-sdk` |
+| Workflow filename | `release.yml` |
+| Environment name | 空 |
 
-GitHub Actions のデフォルトトークン (`GITHUB_TOKEN`) で作成したコミットや PR は、セキュリティ上の制約により **他のワークフローをトリガーしない** 仕様になっています。
+### リリースの流れ
 
-リリースフロー (`release.yml`) では [changesets/action](https://github.com/changesets/action) が "Version Packages" PR を自動作成しますが、この PR 上で `release-dry-run.yml` が走るように、GitHub App `kjfsm-release-bot` のトークンで作成します。トークンは実行のたびに発行され、約1時間で失効します。
+1. `main` への push のたびに、`release.yml` の [changesets/action](https://github.com/changesets/action) が "Version Packages" PR を作り直します。
+2. その PR をマージすると、`release.yml` が `ci.yml` を呼んで検証します。
+3. 通ったときだけ、dry-run で tarball を確かめてから npm へ公開し、タグと GitHub Release を作ります。落ちたときは、changeset を付けずに直して `main` へマージすると、同じ版がもう一度検証されて出ます。
 
-### GitHub App の設定手順
-
-1. `kjfsm-release-bot` をこのリポジトリにインストールする（必要な権限は **Contents** と **Pull requests** の Read and write）
-2. App の Client ID を repository variable `RELEASE_APP_CLIENT_ID` に登録する
-3. App の秘密鍵（`.pem` の中身）を repository secret `RELEASE_APP_PRIVATE_KEY` に登録する
+PR は `GITHUB_TOKEN` で作るので、その PR では **他のワークフローが起動しません**(GitHub の仕様)。検証がマージのあとにあるのはこのためです。リポジトリの Actions の設定で「Allow GitHub Actions to create and approve pull requests」をオンにしておきます。
 
 ---
 

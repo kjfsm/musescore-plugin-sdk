@@ -1,5 +1,10 @@
 name: Release
 
+# main への push で Version Packages PR を作り直す。その PR のマージでは、CI(ci.yml)を回し、通ったときだけ
+# npm へ公開してタグと GitHub Release を作る。
+# PR は GITHUB_TOKEN で作るので、その PR では CI が起動しない。検証がマージ後にあるのはこのため。
+# 落ちたときは、changeset を付けずに直して main へ入れると、同じ版をもう一度検証して出す。
+# npm の公開は Trusted Publisher(OIDC)で行う。npmjs.com の各パッケージに、このファイル名(release.yml)を登録してある前提。
 on:
   push:
     branches:
@@ -9,29 +14,23 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
+  # 待っている実行を新しい push で取り消さない。取り消されると、その版が公開されない。
+  queue: max
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
+permissions: {}
 
 jobs:
-  release:
+  version:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release: ${{ steps.pending.outputs.release }}
     steps:
-      # GITHUB_TOKEN で作った PR や push では、他のワークフロー (release-dry-run.yml など) が起動しない。
-      - id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          # changesets/action@v1 の git push は、checkout が残した認証で行われる。
-          token: ${{ steps.app-token.outputs.token }}
 
       # pnpm のバージョンは package.json の packageManager フィールドから自動検出させる
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -39,7 +38,59 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-          registry-url: "https://registry.npmjs.org"
+          cache: "pnpm"
+
+      - run: pnpm install --frozen-lockfile --prefer-offline
+
+      - id: changesets
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          pr-title: "chore: Version Packages"
+          commit-message: "chore: Version Packages"
+
+      # changeset が無く、今の版のタグがまだ無い(または HEAD に付いている)ときが、出すとき。
+      # git-tag は remote に無い版のタグだけを手元に作る。ここでは push しない。
+      # HEAD に付いたタグも見るのは、タグを push したあとに落ちて全体を再実行しても、続きから出せるようにするため。
+      - id: pending
+        if: steps.changesets.outputs.has-changesets == 'false'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          pnpm changeset git-tag
+          head=$(git rev-parse HEAD)
+          tags=$({ git tag --points-at HEAD; git ls-remote --tags origin | awk -v head="$head" '$1 == head { sub("refs/tags/", "", $2); sub(/\^\{\}$/, "", $2); print $2 }'; } | sort -u | grep -E '@[0-9]' || true)
+          if [ -n "$tags" ]; then
+            echo "リリース: $tags"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "出していない版が無いので、ここで終わる"
+          fi
+
+  verify:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # pnpm のバージョンは package.json の packageManager フィールドから自動検出させる
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
           cache: "pnpm"
 
       # CI でビルド済みの turbo キャッシュを引き継いで高速化
@@ -51,23 +102,24 @@ jobs:
             ${{ runner.os }}-turbo-refs/heads/main-
 
       - run: pnpm install --frozen-lockfile --prefer-offline
-      # publish 時に dist が必要なので build のみ実施。typecheck / test は CI で通過済み前提
+      # publish 時に dist が必要なので build のみ実施。typecheck / test は verify で通過済み
       - run: pnpm turbo build --filter="./packages/*"
+      # 1つでも tarball を作れなければ、どれも公開しないうちに止める。
+      - run: pnpm -r --filter="./packages/*" publish --dry-run --no-git-checks
 
-      - name: バージョン更新PRの作成 または npm 公開
-        uses: changesets/action@v1
+      # npm のトークンは渡さない。changeset publish が呼ぶ pnpm が、id-token で npm と短命のトークンを交換する。
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          publish: "pnpm release"
+          publish-script: pnpm release
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          # npm provenance を有効化（permissions.id-token: write と連動）
           NPM_CONFIG_PROVENANCE: "true"
 
-  # release の job に入れると App のトークンの発行が落ちたとき souko へも出ない。
-  # 別ファイルのワークフローにすると、souko の発行元に登録した workflow_ref(このファイル)と一致しない。
   souko:
+    needs: [version, verify]
+    # 出す版が無い push では verify が、手動の起動では version も skipped になる。どちらでも出す。
+    if: "!cancelled() && needs.version.result != 'failure' && needs.verify.result != 'failure'"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
