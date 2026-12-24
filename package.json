@@ -11,7 +11,7 @@
     "typecheck": "turbo run typecheck",
     "publint": "turbo run publint --filter=\"./packages/*\"",
     "attw": "turbo run attw --filter=\"./packages/*\"",
-    "lint": "vp lint --deny-warnings && vp fmt --check",
+    "lint": "turbo run build --filter=\"./packages/*\" && vp lint --deny-warnings && vp fmt --check",
     "format": "vp fmt",
     "generate:types": "pnpm --filter @kjfsm/musescore-plugin-sdk-types-generator generate",
     "clean": "turbo run clean",
