@@ -56,6 +56,8 @@ export default defineConfig({
       "quality/no-array-filter-map": "off",
       "quality/no-conditional-empty-object-spread": "off",
       "unicorn/prefer-single-call": "off",
+      // `0x80_00` のように、値で検索しても当たらなくなる。
+      "unicorn/numeric-separators-style": "off",
       "no-promise-executor-return": "off",
       // 使う所のそばに置いた小さな関数を、外へ出させる。
       "unicorn/consistent-function-scoping": "off",
