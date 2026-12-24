@@ -119,7 +119,19 @@ export const run = definePlugin({
 | シークレット名 | 用途 | 設定方法 |
 |---|---|---|
 | `RELEASE_APP_PRIVATE_KEY` | リリース用 GitHub App の秘密鍵 | 後述 |
-| `NPM_TOKEN` | npm へのパッケージ公開 | npm の Access Tokens ページで `Automation` タイプのトークンを生成し設定する |
+
+### npm への公開
+
+npm へは Trusted Publisher(OIDC)で公開するので、npm のトークンは持ちません。npmjs.com の `@kjfsm/musescore-plugin-sdk-types` と `@kjfsm/musescore-plugin-sdk-helpers` の Settings で、次を登録します。
+
+| 項目 | 値 |
+|---|---|
+| Publisher | GitHub Actions |
+| Organization or user | `kjfsm` |
+| Repository | `musescore-plugin-sdk` |
+| Workflow filename | `release.yml` |
+| Environment name | 空 |
+| Allowed actions | `npm publish` を許可 |
 
 ### リリースに GitHub App を使う理由
 

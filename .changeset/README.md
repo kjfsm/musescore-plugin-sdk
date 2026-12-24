@@ -21,8 +21,8 @@ publish 対象から自動的に除外されます。
 GitHub Actions の `Release` / `Release Dry Run` の二層構成で運用します。
 
 1. **`Release` ワークフロー**(`.github/workflows/release.yml`)
-   `main` への push をトリガに `changesets/action@v1` が動き、未消化の changeset があれば
-   `Version Packages` という PR を自動作成します。これがリリース対象のバージョン bump と
+   `main` への push をトリガに `changesets/action` が動き、未消化の changeset があれば
+   `chore: Version Packages` という PR を自動作成します。これがリリース対象のバージョン bump と
    `CHANGELOG.md` 更新を含みます。
 
 2. **`Release Dry Run` ワークフロー**(`.github/workflows/release-dry-run.yml`)
@@ -31,14 +31,14 @@ GitHub Actions の `Release` / `Release Dry Run` の二層構成で運用しま�
    merge 前に検証します。
 
 3. `Version Packages` PR を merge すると、再度 `Release` が走り `changeset publish` で
-   npm に公開されます。npm provenance(`NPM_CONFIG_PROVENANCE=true`)を有効にしているので、
+   npm に公開されます。認証は npmjs.com に登録した Trusted Publisher(OIDC)で、トークンは持ちません
+   (登録する値はルートの README)。npm provenance(`NPM_CONFIG_PROVENANCE=true`)を有効にしているので、
    GitHub Actions の OIDC によるサプライチェーン署名が付きます。
 
 ## 必要な repository secret
 
 | Secret 名 | 用途 |
 | --- | --- |
-| `NPM_TOKEN` | `changeset publish` での npm 認証。`Automation` トークン推奨 |
 | `RELEASE_APP_PRIVATE_KEY` | GitHub App `kjfsm-release-bot` の秘密鍵。repository variable の `RELEASE_APP_CLIENT_ID` と合わせて、実行のたびに短命なトークンを発行する |
 
 `Version Packages` PR を App のトークンで作るのは、デフォルトの `GITHUB_TOKEN` で作った PR では

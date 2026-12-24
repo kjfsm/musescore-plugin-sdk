@@ -1,5 +1,7 @@
 name: Release
 
+# main への push で Version Packages PR を作り直し、その PR のマージで npm へ公開してタグと GitHub Release を作る。
+# npm の公開は Trusted Publisher(OIDC)で行う。npmjs.com の各パッケージに、このファイル名(release.yml)を登録してある前提。
 on:
   push:
     branches:
@@ -9,16 +11,20 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
+  # 待っている実行を新しい push で取り消さない。取り消されると、その版が公開されない。
+  queue: max
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
+permissions: {}
 
 jobs:
   release:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
     steps:
       # GITHUB_TOKEN で作った PR や push では、他のワークフロー (release-dry-run.yml など) が起動しない。
       - id: app-token
@@ -30,8 +36,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # changesets/action@v1 の git push は、checkout が残した認証で行われる。
-          token: ${{ steps.app-token.outputs.token }}
 
       # pnpm のバージョンは package.json の packageManager フィールドから自動検出させる
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -39,7 +43,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-          registry-url: "https://registry.npmjs.org"
           cache: "pnpm"
 
       # CI でビルド済みの turbo キャッシュを引き継いで高速化
@@ -54,20 +57,21 @@ jobs:
       # publish 時に dist が必要なので build のみ実施。typecheck / test は CI で通過済み前提
       - run: pnpm turbo build --filter="./packages/*"
 
-      - name: バージョン更新PRの作成 または npm 公開
-        uses: changesets/action@v1
+      # npm のトークンは渡さない。changeset publish が呼ぶ pnpm が、id-token で npm と短命のトークンを交換する。
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          publish: "pnpm release"
+          github-token: ${{ steps.app-token.outputs.token }}
+          pr-title: "chore: Version Packages"
+          commit-message: "chore: Version Packages"
+          publish-script: pnpm release
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          # npm provenance を有効化（permissions.id-token: write と連動）
           NPM_CONFIG_PROVENANCE: "true"
 
   # release の job に入れると App のトークンの発行が落ちたとき souko へも出ない。
   # 別ファイルのワークフローにすると、souko の発行元に登録した workflow_ref(このファイル)と一致しない。
   souko:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
