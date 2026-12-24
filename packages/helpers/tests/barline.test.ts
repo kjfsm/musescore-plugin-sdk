@@ -21,7 +21,7 @@ const FAKE_RT: BarLineTypeEnum = {
 } as unknown as BarLineTypeEnum;
 
 function v(name: keyof typeof FAKE_RT): BarLineType {
-  return FAKE_RT[name] as unknown as BarLineType;
+  return FAKE_RT[name];
 }
 
 describe("classifyBarlineKind", () => {

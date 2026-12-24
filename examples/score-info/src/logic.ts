@@ -16,11 +16,17 @@ export interface ScoreInfo {
 
 export function collectInfo(score: Score): ScoreInfo {
   let measures = 0;
-  for (const _ of iterateMeasures(score)) measures++;
+  for (const _ of iterateMeasures(score)) {
+    measures++;
+  }
   let chords = 0;
-  for (const _ of iterateChords(score, { scope: "all" })) chords++;
+  for (const _ of iterateChords(score, { scope: "all" })) {
+    chords++;
+  }
   let notes = 0;
-  for (const _ of iterateNotes(score, { scope: "all" })) notes++;
+  for (const _ of iterateNotes(score, { scope: "all" })) {
+    notes++;
+  }
   return {
     title: getMetaTag(score, "workTitle"),
     composer: getMetaTag(score, "composer"),

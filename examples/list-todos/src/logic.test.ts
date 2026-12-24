@@ -7,8 +7,8 @@ function annotation(text: string): EngravingItem {
   return { name: "StaffText", text } as unknown as EngravingItem;
 }
 
-function makeScore(annotationsByMeasure: EngravingItem[][]): Score {
-  const measures: Measure[] = [];
+function makeScore(annotationsByMeasure: Array<Array<EngravingItem>>): Score {
+  const measures: Array<Measure> = [];
   for (const list of annotationsByMeasure) {
     const seg = {
       annotations: list,

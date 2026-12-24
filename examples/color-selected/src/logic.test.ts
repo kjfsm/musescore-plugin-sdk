@@ -7,7 +7,7 @@ function makeNote(): Note & { color: string } {
   return { name: "Note", color: "" } as unknown as Note & { color: string };
 }
 
-function makeScoreWithSelectedNotes(notes: Note[]): Score {
+function makeScoreWithSelectedNotes(notes: Array<Note>): Score {
   const startCmd = vi.fn();
   const endCmd = vi.fn();
   const selection = {

@@ -26,11 +26,15 @@ export const run = definePlugin({
     );
 
     let measureCount = 0;
-    for (const _ of iterateMeasures(score)) measureCount++;
+    for (const _ of iterateMeasures(score)) {
+      measureCount++;
+    }
     let noteCount = 0;
     for (const note of iterateNotes(score)) {
       // 焼き込んだ定数ではなく、ホストの実行時 enum で判定する。
-      if (note.type === host.Element.NOTE) noteCount++;
+      if (note.type === host.Element.NOTE) {
+        noteCount++;
+      }
     }
     console.log(`measures: ${measureCount}, notes: ${noteCount}`);
   },

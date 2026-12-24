@@ -3,6 +3,6 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
-    reporter: process.env.CI ? ["dot"] : ["verbose"],
+    reporters: process.env.CI ? ["dot"] : ["verbose"],
   },
 });

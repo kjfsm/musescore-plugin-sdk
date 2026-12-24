@@ -45,8 +45,8 @@ describe("buildStructure", () => {
     const result = buildStructure(score, noteType, barLineType);
     const parsed = JSON.parse(result) as {
       score: { title: string; subtitle: string; nstaves: number };
-      parts: unknown[];
-      measures: unknown[];
+      parts: Array<unknown>;
+      measures: Array<unknown>;
     };
 
     expect(parsed.score.title).toBe("Test Score");

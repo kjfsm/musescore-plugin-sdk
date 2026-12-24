@@ -8,16 +8,19 @@ const GRACE_BEFORE_MEMBERS = [
   "GRACE4",
   "GRACE16",
   "GRACE32",
-] as const satisfies readonly (keyof NoteTypeEnum)[];
+] as const satisfies ReadonlyArray<keyof NoteTypeEnum>;
 const GRACE_AFTER_MEMBERS = [
   "GRACE8_AFTER",
   "GRACE16_AFTER",
   "GRACE32_AFTER",
-] as const satisfies readonly (keyof NoteTypeEnum)[];
+] as const satisfies ReadonlyArray<keyof NoteTypeEnum>;
 
-function maskOf(noteType: NoteTypeEnum, members: readonly (keyof NoteTypeEnum)[]): number {
+function maskOf(noteType: NoteTypeEnum, members: ReadonlyArray<keyof NoteTypeEnum>): number {
   let mask = 0;
-  for (const m of members) mask |= noteType[m];
+  for (const m of members) {
+    // oxlint-disable-next-line oxc/bad-bitwise-operator -- 列挙型の値は数
+    mask |= noteType[m];
+  }
   return mask;
 }
 
@@ -29,7 +32,9 @@ function maskOf(noteType: NoteTypeEnum, members: readonly (keyof NoteTypeEnum)[]
  */
 export function getNoteTypeName(value: number, noteType: NoteTypeEnum): string {
   for (const [name, v] of Object.entries(noteType)) {
-    if (v === value) return name;
+    if (v === value) {
+      return name;
+    }
   }
   return String(value);
 }

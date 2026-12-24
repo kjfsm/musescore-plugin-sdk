@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { run } from "./logic.js";
 
 function makeScore(measureCount: number) {
-  const measures: Measure[] = [];
+  const measures: Array<Measure> = [];
   for (let i = 0; i < measureCount; i++) {
     measures.push({ no: i, nextMeasure: null } as unknown as Measure);
   }

@@ -1,6 +1,7 @@
 import type { HairpinType, ScoreElement, Spanner } from "@kjfsm/musescore-plugin-sdk-types";
 
-import { getSpannerRange, type SpannerRange } from "./spanner.js";
+import { getSpannerRange } from "./spanner.js";
+import type { SpannerRange } from "./spanner.js";
 
 /**
  * A MuseScore hairpin (crescendo/diminuendo). Extends Spanner so that spannerTick and
