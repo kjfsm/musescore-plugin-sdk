@@ -1,4 +1,5 @@
 import type { EngravingItem } from "@kjfsm/musescore-plugin-sdk-types";
+
 import { trackToStaffIdx } from "./tracks.js";
 
 type AnnotationWithTextProps = {

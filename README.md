@@ -69,8 +69,8 @@ pnpm build
 ```sh
 pnpm test         # 全パッケージで vitest を実行
 pnpm typecheck    # 全パッケージで tsc --noEmit を実行
-pnpm lint         # biome check
-pnpm format       # biome format --write
+pnpm lint         # oxlint と整形の検査(Vite+)
+pnpm format       # 整形(Vite+)
 ```
 
 ## プラグインの作成

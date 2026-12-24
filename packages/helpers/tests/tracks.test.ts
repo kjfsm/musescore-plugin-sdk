@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { staffVoiceToTrack, trackToStaffIdx } from "../src/tracks.js";
 
 describe("trackToStaffIdx", () => {

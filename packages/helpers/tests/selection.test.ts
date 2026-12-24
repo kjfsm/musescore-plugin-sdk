@@ -1,5 +1,6 @@
 import type { EngravingItem, Score, Selection } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { getSelectedElements, getSelectionRange, hasRangeSelection } from "../src/selection.js";
 
 function scoreWith(selection: Selection | null): Score {

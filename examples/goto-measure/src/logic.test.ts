@@ -1,5 +1,6 @@
 import type { Measure, Score } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import { run } from "./logic.js";
 
 function makeScore(measureCount: number) {

@@ -8,6 +8,7 @@ import type {
   ScoreElement,
   Segment,
 } from "@kjfsm/musescore-plugin-sdk-types";
+
 import { VOICES_PER_STAFF } from "./tracks.js";
 
 /** Returns the written time signature for the measure, e.g. "4/4". Empty string if unavailable. */

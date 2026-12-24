@@ -7,6 +7,7 @@ import type {
   Segment,
   Selection,
 } from "@kjfsm/musescore-plugin-sdk-types";
+
 import { isChord, isNote } from "./predicates.js";
 import { VOICES_PER_STAFF } from "./tracks.js";
 

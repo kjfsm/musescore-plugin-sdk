@@ -1,5 +1,6 @@
 import type { Score } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import { withCmd } from "../src/cmd.js";
 
 function makeScore() {

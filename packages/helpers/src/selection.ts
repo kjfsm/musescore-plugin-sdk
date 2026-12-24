@@ -1,4 +1,5 @@
 import type { EngravingItem, Score } from "@kjfsm/musescore-plugin-sdk-types";
+
 import { VOICES_PER_STAFF } from "./tracks.js";
 
 export interface SelectionRange {

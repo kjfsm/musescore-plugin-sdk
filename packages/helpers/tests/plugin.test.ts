@@ -1,6 +1,7 @@
 import type { MuseScore } from "@kjfsm/musescore-plugin-sdk-types";
 import { generatedFrom } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import { assertHostVersion, checkHostVersion, definePlugin, strictEnum } from "../src/plugin.js";
 
 // generatedFrom.tag（例 "v4.7.3"）から major/minor を取り出す。

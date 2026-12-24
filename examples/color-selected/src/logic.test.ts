@@ -1,5 +1,6 @@
 import type { Note, Score, Selection } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import { paintNotes, run } from "./logic.js";
 
 function makeNote(): Note & { color: string } {

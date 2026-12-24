@@ -1,5 +1,6 @@
 import type { BarLineType, BarLineTypeEnum } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { classifyBarlineKind } from "../src/barline.js";
 
 // Fake runtime enum object, as the MuseScore host would provide via `host.BarLineType`.

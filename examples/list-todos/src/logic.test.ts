@@ -1,5 +1,6 @@
 import type { EngravingItem, Measure, Score, Segment } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import { findTodos, run } from "./logic.js";
 
 function annotation(text: string): EngravingItem {

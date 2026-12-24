@@ -5,6 +5,7 @@ import type {
   ScoreElement,
   Segment,
 } from "@kjfsm/musescore-plugin-sdk-types";
+
 import { iterateMeasures } from "./traversal.js";
 
 /**

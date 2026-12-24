@@ -1,5 +1,6 @@
 import type { EngravingItem } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { getAnnotationStaffIdx, getAnnotationText } from "../src/annotations.js";
 
 function makeAnnotation(props: Record<string, unknown>): EngravingItem {

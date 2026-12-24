@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { emit } from "../src/emit.js";
 import type { ClassDecl, ParseResult } from "../src/parse.js";
 

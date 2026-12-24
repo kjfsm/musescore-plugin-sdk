@@ -13,7 +13,7 @@ paths:
 **対象**: 純粋関数のみ（型変換・パース・ヘルパ関数など）。
 
 ```ts
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { someHelper } from "./some-helper";
 
 it("handles empty score", () => {
@@ -30,10 +30,10 @@ it("handles empty score", () => {
 
 ```bash
 # 特定ファイルのテストを実行
-pnpm --filter @kjfsm/musescore-plugin-sdk-types-generator exec vitest run tests/parse.test.ts
+pnpm --filter @kjfsm/musescore-plugin-sdk-types-generator exec vp test run tests/parse.test.ts
 
 # 特定テストを実行
-pnpm --filter @kjfsm/musescore-plugin-sdk-types-generator exec vitest run -t "extracts classes"
+pnpm --filter @kjfsm/musescore-plugin-sdk-types-generator exec vp test run -t "extracts classes"
 ```
 
 ## examples/ のテスト位置づけ

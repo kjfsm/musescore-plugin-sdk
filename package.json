@@ -1,9 +1,9 @@
 {
   "name": "musescore-plugin-sdk",
   "private": true,
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=22"
+    "node": "^22.23.0 || ^24.22.0 || ^26.12.0"
   },
   "scripts": {
     "build": "turbo run build",
@@ -11,41 +11,27 @@
     "typecheck": "turbo run typecheck",
     "publint": "turbo run publint --filter=\"./packages/*\"",
     "attw": "turbo run attw --filter=\"./packages/*\"",
-    "lint": "biome check .",
-    "format": "biome format --write .",
+    "lint": "vp lint --deny-warnings && vp fmt --check",
+    "format": "vp fmt",
     "generate:types": "pnpm --filter @kjfsm/musescore-plugin-sdk-types-generator generate",
     "clean": "turbo run clean",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "changeset publish",
-    "prepare": "simple-git-hooks"
-  },
-  "simple-git-hooks": {
-    "pre-commit": "pnpm exec lint-staged"
-  },
-  "lint-staged": {
-    "*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.3",
-    "@biomejs/biome": "^2.5.0",
     "@changesets/changelog-github": "^0.7.0",
     "@changesets/cli": "^2.31.0",
     "@types/node": "^25.9.4",
-    "lint-staged": "^17.0.8",
+    "lefthook": "^2.3.3",
     "publint": "^0.3.21",
-    "simple-git-hooks": "^2.13.1",
     "tsx": "^4.22.4",
     "turbo": "^2.9.18",
-    "typescript": "^6.0.3",
-    "vite": "^8.0.16",
-    "vitest": "^4.1.9"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@biomejs/biome",
-      "esbuild",
-      "simple-git-hooks"
-    ]
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
   }
 }

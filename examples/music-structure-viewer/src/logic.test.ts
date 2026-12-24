@@ -1,5 +1,6 @@
 import type { BarLineTypeEnum, NoteTypeEnum, Score } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { buildStructure, midiToName } from "./logic.js";
 
 // 実機では MuseScore が渡す enum。テストでは使うメンバだけのモックで代用する。

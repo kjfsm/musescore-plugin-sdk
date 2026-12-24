@@ -1,4 +1,5 @@
 import type { HairpinType, ScoreElement, Spanner } from "@kjfsm/musescore-plugin-sdk-types";
+
 import { getSpannerRange, type SpannerRange } from "./spanner.js";
 
 /**
