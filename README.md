@@ -122,7 +122,7 @@ export const run = definePlugin({
 
 ### npm への公開
 
-npm へは Trusted Publisher(OIDC)で公開するので、npm のトークンは持ちません。npmjs.com の `@kjfsm/musescore-plugin-sdk-types` と `@kjfsm/musescore-plugin-sdk-helpers` の Settings で、次を登録します。
+npm へは Trusted Publisher(OIDC)で公開するので、npm のトークンは持ちません。npmjs.com の `@kjfsm/musescore-plugin-sdk-types` と `@kjfsm/musescore-plugin-sdk-helpers` の Settings に、次の値で登録してあります。
 
 | 項目 | 値 |
 |---|---|
@@ -131,7 +131,6 @@ npm へは Trusted Publisher(OIDC)で公開するので、npm のトークンは
 | Repository | `musescore-plugin-sdk` |
 | Workflow filename | `release.yml` |
 | Environment name | 空 |
-| Allowed actions | `npm publish` を許可 |
 
 ### リリースに GitHub App を使う理由
 
