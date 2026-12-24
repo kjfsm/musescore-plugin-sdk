@@ -1,12 +1,13 @@
 import type { Note, Score, Selection } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import { paintNotes, run } from "./logic.js";
 
 function makeNote(): Note & { color: string } {
   return { name: "Note", color: "" } as unknown as Note & { color: string };
 }
 
-function makeScoreWithSelectedNotes(notes: Note[]): Score {
+function makeScoreWithSelectedNotes(notes: Array<Note>): Score {
   const startCmd = vi.fn();
   const endCmd = vi.fn();
   const selection = {

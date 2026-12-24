@@ -1,5 +1,6 @@
 import type { BarLineTypeEnum, NoteTypeEnum, Score } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { buildStructure, midiToName } from "./logic.js";
 
 // 実機では MuseScore が渡す enum。テストでは使うメンバだけのモックで代用する。
@@ -44,8 +45,8 @@ describe("buildStructure", () => {
     const result = buildStructure(score, noteType, barLineType);
     const parsed = JSON.parse(result) as {
       score: { title: string; subtitle: string; nstaves: number };
-      parts: unknown[];
-      measures: unknown[];
+      parts: Array<unknown>;
+      measures: Array<unknown>;
     };
 
     expect(parsed.score.title).toBe("Test Score");

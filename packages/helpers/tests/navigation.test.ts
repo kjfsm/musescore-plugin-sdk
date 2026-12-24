@@ -5,7 +5,8 @@ import type {
   Score,
   Segment,
 } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import {
   findMeasureByIndex,
   findSegmentByTick,
@@ -13,13 +14,13 @@ import {
   jumpToMeasure,
 } from "../src/navigation.js";
 
-function makeMeasures(numbers: number[]): Measure {
+function makeMeasures(numbers: Array<number>): Measure {
   // Build a linked list where each measure has the given `no`, in order.
   const nodes = numbers.map((no) => ({ no, nextMeasure: null }) as unknown as Measure);
   for (let i = 0; i < nodes.length - 1; i++) {
     (nodes[i] as { nextMeasure: Measure | null }).nextMeasure = nodes[i + 1] ?? null;
   }
-  return nodes[0] as Measure;
+  return nodes[0];
 }
 
 describe("findMeasureByIndex", () => {

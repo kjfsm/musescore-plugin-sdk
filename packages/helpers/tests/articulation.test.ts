@@ -1,8 +1,9 @@
 import type { Chord } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { getArticulationNames } from "../src/articulation.js";
 
-const chordWith = (names: string[]) =>
+const chordWith = (names: Array<string>) =>
   ({
     articulations: names.map((name) => ({ subtypeName: () => name })),
   }) as unknown as Chord;

@@ -1,5 +1,6 @@
 import type { ScoreElement, Tie } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { getTiePitches, isTie } from "../src/tie.js";
 
 const fake = (name: string) => ({ name }) as unknown as ScoreElement;

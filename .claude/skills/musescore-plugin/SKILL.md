@@ -138,7 +138,7 @@ await copyFile(resolve(here, "plugin.qml"), resolve(distDir, "plugin.qml"));
   "scripts": {
     "build": "tsx build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
+    "test": "vp test run",
     "clean": "rm -rf dist .turbo *.tsbuildinfo"
   },
   "dependencies": {
@@ -147,10 +147,10 @@ await copyFile(resolve(here, "plugin.qml"), resolve(distDir, "plugin.qml"));
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "esbuild": "^0.24.0",
+    "esbuild": "^0.28.1",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.0",
-    "vitest": "^2.1.6"
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
   }
 }
 ```
@@ -164,7 +164,7 @@ await copyFile(resolve(here, "plugin.qml"), resolve(distDir, "plugin.qml"));
     "rootDir": ".",
     "noEmit": true,
     "lib": ["ES2017"],
-    "types": []
+    "types": ["node"]
   },
   "include": ["src/**/*.ts", "build.ts", "musescore.config.ts"]
 }
@@ -178,7 +178,7 @@ await copyFile(resolve(here, "plugin.qml"), resolve(distDir, "plugin.qml"));
 - **ホストを渡し忘れる**: QML の `MuseScore { }` に `id: mscore` を付け、`onRun: { Logic.run(mscore) }` で渡す。`id` を付け忘れるとホスト参照が取れない。
 - **enum 値の焼き込み**: `host.Element.NOTE` のように実行時 enum で判定する。生成 enum（`ElementType` 等）は値を持たないため、`ElementType.NOTE` を値として使おうとするとそもそもコンパイルが通らない。
 - **`plugin.qml` と `musescore.config.ts` の不一致**: 実行時に効くのは QML 側のみ。`musescore.config.ts` はツーリング用。両者を必ず同期させる。
-- **`.qml` のフォーマット**: Biome の対象外（`biome.json` で除外済み）。空白に頼らない。
+- **`.qml` のフォーマット**: `vp fmt` の対象外。空白に頼らない。
 
 ## 型の探し方
 
@@ -217,7 +217,7 @@ if (note.type === ElementType.NOTE) { /* ... */ } // Error: 'ElementType' only r
 
 ```ts
 import type { MuseScore, Score } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { run } from "./logic.js";  // ESM では .ts ソースでも .js で import
 
 function mockHost(score: Score | null): MuseScore {
@@ -258,5 +258,5 @@ cp -r examples/<plugin-name>/dist ~/Documents/MuseScore4/Plugins/<plugin-name>
 
 - TypeScript は strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`。配列インデックスアクセスは `T | undefined` を返す。
 - ESM のみ（`"type": "module"`、`module: "ESNext"`、`moduleResolution: "Bundler"`）。`.ts` からの相対 import でも拡張子は `.js`。
-- Biome（インデント 2 スペース、ダブルクォート、セミコロン、末尾カンマ、行幅 100）。`**/*.qml` と `packages/types/src/generated/**` は対象外。
+- 整形は `vp fmt`、lint は `vp lint`（設定はルートの `vite.config.ts`。インデント 2 スペース、ダブルクォート、セミコロン、末尾カンマ、行幅 100）。`**/*.qml` と `packages/types/src/generated/**` は対象外。
 - Turbo: `build`、`typecheck`、`test` はいずれも `dependsOn: ["^build"]`。`packages/types` を変更すると依存先は事前リビルドされる。

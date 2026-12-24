@@ -4,7 +4,7 @@
     "rootDir": ".",
     "noEmit": true,
 
-    "types": []
+    "types": ["node"]
   },
   "include": ["src/**/*.ts", "build.ts", "musescore.config.ts"]
 }

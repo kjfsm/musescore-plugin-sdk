@@ -1,5 +1,6 @@
 import type { MuseScore, Score } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import { run } from "./logic.js";
 
 // 実機では QML が MuseScore オブジェクトを渡す。テストでは使うメンバだけのモックで代用する。

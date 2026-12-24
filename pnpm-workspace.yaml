@@ -1,3 +1,26 @@
 packages:
   - "packages/*"
   - "examples/*"
+
+engineStrict: true
+strictPeerDependencies: false
+
+catalog:
+  typescript: ^7.1.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+  vitest: 5.1.2
+
+# Vite+ が固定する Vite(vite-plus-core)と Vitest に、ほかの依存も揃える
+overrides:
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
+
+allowBuilds:
+  esbuild: true
+  lefthook: false
+
+# vp は oxlint・oxfmt を cwd から先に探す。リポジトリの中の worktree(.claude/worktrees/)では親のチェックアウトの古い版を拾うので、手前に出す
+publicHoistPattern:
+  - oxlint
+  - oxfmt

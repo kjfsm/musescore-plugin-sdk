@@ -18,7 +18,6 @@ import type {
   BarLineType,
   BarLineTypeEnum,
   BracketType,
-  Chord,
   ClefType,
   Key,
   NoteTypeEnum,
@@ -34,7 +33,9 @@ export function midiToName(pitch: number): string {
 
 export function barlineTypeName(value: BarLineType, barLineType: BarLineTypeEnum): string {
   for (const [key, val] of Object.entries(barLineType)) {
-    if (val === value) return key;
+    if (val === value) {
+      return key;
+    }
   }
   return `Unknown(${value})`;
 }
@@ -42,13 +43,13 @@ export function barlineTypeName(value: BarLineType, barLineType: BarLineTypeEnum
 export interface StructureElement {
   type: "Chord" | "Rest";
   dur: string;
-  notes?: string[];
+  notes?: Array<string>;
   noteType?: string;
 }
 
 export interface VoiceInfo {
   voice: number;
-  elements: StructureElement[];
+  elements: Array<StructureElement>;
 }
 
 export interface AnnotationInfo {
@@ -69,20 +70,20 @@ export interface ClefChange {
 
 export interface StaveInfo {
   staffIdx: number;
-  voices: VoiceInfo[];
-  annotations?: AnnotationInfo[];
-  clefChanges?: ClefChange[];
+  voices: Array<VoiceInfo>;
+  annotations?: Array<AnnotationInfo>;
+  clefChanges?: Array<ClefChange>;
 }
 
 export interface MeasureInfo {
   measure: number;
   timeSig: string;
   barline: string;
-  tempoChanges?: TempoChangeInfo[];
+  tempoChanges?: Array<TempoChangeInfo>;
   keySig?: Key;
   repeatCount?: number;
   irregular?: boolean;
-  staves: StaveInfo[];
+  staves: Array<StaveInfo>;
 }
 
 export interface BracketGroup {
@@ -112,9 +113,9 @@ export interface ScoreMeta {
 
 export interface ScoreStructure {
   score: ScoreMeta;
-  parts: PartInfo[];
-  bracketGroups: BracketGroup[];
-  measures: MeasureInfo[];
+  parts: Array<PartInfo>;
+  bracketGroups: Array<BracketGroup>;
+  measures: Array<MeasureInfo>;
 }
 
 function fractionStr(frac: { str: string } | null | undefined): string {
@@ -142,7 +143,7 @@ export function buildStructure(
     keySig: score.keysig,
   };
 
-  const parts: PartInfo[] = score.parts.map((p) => ({
+  const parts: Array<PartInfo> = score.parts.map((p) => ({
     name: p.partName || p.longName || "",
     shortName: p.shortName || "",
     instrumentId: p.instrumentId || "",
@@ -150,10 +151,12 @@ export function buildStructure(
   }));
 
   // Collect bracket groups: bracket info lives on EngravingItem elements in staff.brackets
-  const bracketGroups: BracketGroup[] = [];
+  const bracketGroups: Array<BracketGroup> = [];
   for (let si = 0; si < (score.staves?.length ?? 0); si++) {
     const staff = score.staves[si];
-    if (!staff) continue;
+    if (!staff) {
+      continue;
+    }
     for (const bracket of staff.brackets) {
       if (bracket.bracketSpan > 0) {
         bracketGroups.push({
@@ -165,7 +168,7 @@ export function buildStructure(
     }
   }
 
-  const measures: MeasureInfo[] = [];
+  const measures: Array<MeasureInfo> = [];
   let measureIdx = 0;
   let lastKeySig: Key | undefined;
 
@@ -178,9 +181,9 @@ export function buildStructure(
     const barline =
       endBarlineType != null ? barlineTypeName(endBarlineType, barLineType) : "Normal";
 
-    const tempoChanges: TempoChangeInfo[] = [];
-    const staffAnnotationMap = new Map<number, AnnotationInfo[]>();
-    const staffClefChanges = new Map<number, ClefChange[]>();
+    const tempoChanges: Array<TempoChangeInfo> = [];
+    const staffAnnotationMap = new Map<number, Array<AnnotationInfo>>();
+    const staffClefChanges = new Map<number, Array<ClefChange>>();
     let measureKeySig: Key | undefined;
 
     for (const seg of iterateMeasureSegments(measure)) {
@@ -205,7 +208,9 @@ export function buildStructure(
       // KeySig changes (track staff 0 for simplicity; key changes are score-wide)
       if (measureKeySig === undefined) {
         const ks = getKeySigAt(seg, 0);
-        if (ks !== null) measureKeySig = ks;
+        if (ks !== null) {
+          measureKeySig = ks;
+        }
       }
 
       // Clef changes per staff
@@ -227,21 +232,23 @@ export function buildStructure(
     }
 
     // Collect notes / rests per staff / voice
-    const staves: StaveInfo[] = [];
+    const staves: Array<StaveInfo> = [];
 
     for (let staffIdx = 0; staffIdx < score.nstaves; staffIdx++) {
-      const voiceMap = new Map<number, StructureElement[]>();
+      const voiceMap = new Map<number, Array<StructureElement>>();
 
       for (const seg of iterateMeasureSegments(measure)) {
         for (let voice = 0; voice < 4; voice++) {
           const track = staffIdx * 4 + voice;
           const el = seg.elementAt(track);
-          if (!el) continue;
+          if (!el) {
+            continue;
+          }
 
           let entry: StructureElement | undefined;
 
           if (isChord(el)) {
-            const chord = el as Chord;
+            const chord = el;
             entry = {
               type: "Chord",
               dur: fractionStr(chord.duration),

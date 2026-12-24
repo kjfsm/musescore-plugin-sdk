@@ -1,13 +1,14 @@
 import type { EngravingItem, Measure, Score, Segment } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import { findTodos, run } from "./logic.js";
 
 function annotation(text: string): EngravingItem {
   return { name: "StaffText", text } as unknown as EngravingItem;
 }
 
-function makeScore(annotationsByMeasure: EngravingItem[][]): Score {
-  const measures: Measure[] = [];
+function makeScore(annotationsByMeasure: Array<Array<EngravingItem>>): Score {
+  const measures: Array<Measure> = [];
   for (const list of annotationsByMeasure) {
     const seg = {
       annotations: list,

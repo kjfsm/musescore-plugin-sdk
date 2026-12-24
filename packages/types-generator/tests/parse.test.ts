@@ -1,11 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vite-plus/test";
+
 import { emit } from "../src/emit.js";
 import { parseHeader } from "../src/parse.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
+const here = import.meta.dirname;
 
 describe("parseHeader / emit", () => {
   it("parses top-level enums with multi-word base types (e.g. unsigned char)", async () => {

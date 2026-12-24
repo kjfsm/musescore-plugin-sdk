@@ -37,8 +37,10 @@ const BARLINE_KIND: Record<BarLineTypeName, BarlineKind> = {
  * baking in a specific MuseScore version's int assignment.
  */
 export function classifyBarlineKind(type: BarLineType, barLineType: BarLineTypeEnum): BarlineKind {
-  for (const name of Object.keys(BARLINE_KIND) as BarLineTypeName[]) {
-    if (barLineType[name] === type) return BARLINE_KIND[name];
+  for (const name of Object.keys(BARLINE_KIND) as Array<BarLineTypeName>) {
+    if (barLineType[name] === type) {
+      return BARLINE_KIND[name];
+    }
   }
   return "other";
 }

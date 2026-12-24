@@ -12,8 +12,8 @@ export interface TodoHit {
   text: string;
 }
 
-export function findTodos(score: Score): TodoHit[] {
-  const hits: TodoHit[] = [];
+export function findTodos(score: Score): Array<TodoHit> {
+  const hits: Array<TodoHit> = [];
   for (const annotation of iterateAnnotations(score)) {
     const text = getAnnotationText(annotation);
     if (TODO_PATTERN.test(text)) {
@@ -34,8 +34,12 @@ export function run(score: Score | null): void {
     return;
   }
   console.log(`found ${hits.length} TODO/FIXME annotation(s):`);
-  for (const hit of hits) console.log(`  - ${hit.text}`);
+  for (const hit of hits) {
+    console.log(`  - ${hit.text}`);
+  }
 
   const first = hits[0];
-  if (first) jumpToElement(score, first.element);
+  if (first) {
+    jumpToElement(score, first.element);
+  }
 }

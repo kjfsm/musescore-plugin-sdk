@@ -1,4 +1,5 @@
 import type { EngravingItem } from "@kjfsm/musescore-plugin-sdk-types";
+
 import { trackToStaffIdx } from "./tracks.js";
 
 type AnnotationWithTextProps = {
@@ -27,6 +28,8 @@ export function getAnnotationStaffIdx(ann: EngravingItem): number {
   if (typeof track === "number" && track >= 0) {
     return trackToStaffIdx(track);
   }
-  if (ann.staffIdx >= 0) return ann.staffIdx;
+  if (ann.staffIdx >= 0) {
+    return ann.staffIdx;
+  }
   return -1;
 }

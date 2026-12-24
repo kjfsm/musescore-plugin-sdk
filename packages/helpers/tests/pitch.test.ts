@@ -1,5 +1,6 @@
 import type { Chord } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { getNotePitches, getNoteSpellings } from "../src/pitch.js";
 
 const chordWith = (pitches: Array<number | undefined>): Chord =>

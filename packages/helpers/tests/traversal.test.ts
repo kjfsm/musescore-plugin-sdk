@@ -7,7 +7,8 @@ import type {
   Segment,
   Selection,
 } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import {
   iterateAnnotations,
   iterateChords,
@@ -21,21 +22,25 @@ import {
 interface SegSpec {
   tick: number;
   segmentType: number;
-  annotations?: EngravingItem[];
-  elements: (EngravingItem | null)[];
+  annotations?: Array<EngravingItem>;
+  elements: Array<EngravingItem | null>;
 }
 
 interface MeasureSpec {
   no: number;
-  segments: SegSpec[];
+  segments: Array<SegSpec>;
 }
 
-function buildScore(measures: MeasureSpec[], ntracks: number, selection: Selection | null = null) {
-  const allSegments: Segment[] = [];
-  const allMeasures: Measure[] = [];
+function buildScore(
+  measures: Array<MeasureSpec>,
+  ntracks: number,
+  selection: Selection | null = null,
+) {
+  const allSegments: Array<Segment> = [];
+  const allMeasures: Array<Measure> = [];
 
   for (const mSpec of measures) {
-    const segs: Segment[] = mSpec.segments.map((s) => {
+    const segs: Array<Segment> = mSpec.segments.map((s) => {
       return {
         tick: s.tick,
         segmentType: s.segmentType,
@@ -77,7 +82,7 @@ function buildScore(measures: MeasureSpec[], ntracks: number, selection: Selecti
   return { score, allSegments, allMeasures };
 }
 
-function chord(notes: Note[]): Chord {
+function chord(notes: Array<Note>): Chord {
   return { name: "Chord", notes } as unknown as Chord;
 }
 function note(label: string): Note {
@@ -101,7 +106,7 @@ describe("iterateMeasureSegments", () => {
       ],
       0,
     );
-    const m = allMeasures[0] as Measure;
+    const m = allMeasures[0];
     expect(Array.from(iterateMeasureSegments(m))).toEqual(allSegments);
   });
 
@@ -119,7 +124,7 @@ describe("iterateMeasureSegments", () => {
       ],
       0,
     );
-    const m0 = allMeasures[0] as Measure;
+    const m0 = allMeasures[0];
     const segs = Array.from(iterateMeasureSegments(m0));
     expect(segs).toHaveLength(1);
     expect(segs[0]?.tick).toBe(0);
@@ -127,7 +132,7 @@ describe("iterateMeasureSegments", () => {
 
   it("yields nothing for a measure with no segments", () => {
     const { allMeasures } = buildScore([{ no: 0, segments: [] }], 0);
-    expect(Array.from(iterateMeasureSegments(allMeasures[0] as Measure))).toEqual([]);
+    expect(Array.from(iterateMeasureSegments(allMeasures[0]))).toEqual([]);
   });
 
   it("filters by segmentType bitmask", () => {
@@ -144,9 +149,7 @@ describe("iterateMeasureSegments", () => {
       ],
       0,
     );
-    const ticks = Array.from(iterateMeasureSegments(allMeasures[0] as Measure, 0b0011)).map(
-      (s) => s.tick,
-    );
+    const ticks = Array.from(iterateMeasureSegments(allMeasures[0], 0b0011)).map((s) => s.tick);
     expect(ticks).toEqual([0, 480]);
   });
 });

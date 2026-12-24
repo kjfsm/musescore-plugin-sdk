@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { emit } from "../src/emit.js";
 import type { ClassDecl, ParseResult } from "../src/parse.js";
 
@@ -12,7 +13,7 @@ function cls(partial: Partial<ClassDecl> & { name: string }): ClassDecl {
   };
 }
 
-function file(...classes: ClassDecl[]): { path: string; result: ParseResult } {
+function file(...classes: Array<ClassDecl>): { path: string; result: ParseResult } {
   return { path: "test.h", result: { classes, enums: [] } };
 }
 

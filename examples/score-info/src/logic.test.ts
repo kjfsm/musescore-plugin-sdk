@@ -1,8 +1,9 @@
 import type { Chord, Measure, Note, Score, Segment } from "@kjfsm/musescore-plugin-sdk-types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
+
 import { collectInfo, run } from "./logic.js";
 
-function chord(notes: Note[]): Chord {
+function chord(notes: Array<Note>): Chord {
   return { name: "Chord", notes } as unknown as Chord;
 }
 

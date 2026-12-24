@@ -4,7 +4,7 @@ import type { Chord } from "@kjfsm/musescore-plugin-sdk-types";
  * MIDI pitch numbers (0-127) of all notes in a chord, in storage order.
  * Notes whose `pitch` is not a number (unpitched / malformed) are skipped.
  */
-export function getNotePitches(chord: Chord): number[] {
+export function getNotePitches(chord: Chord): Array<number> {
   return (chord.notes ?? [])
     .map((note) => note.pitch)
     .filter((pitch): pitch is number => typeof pitch === "number");
@@ -26,7 +26,7 @@ export interface NoteSpelling {
  * and whether an accidental glyph is currently shown. Used to reason about
  * cautionary / courtesy accidentals.
  */
-export function getNoteSpellings(chord: Chord): NoteSpelling[] {
+export function getNoteSpellings(chord: Chord): Array<NoteSpelling> {
   return (chord.notes ?? []).map((note) => ({
     pitch: typeof note.pitch === "number" ? note.pitch : -1,
     tpc: note.tpc,
