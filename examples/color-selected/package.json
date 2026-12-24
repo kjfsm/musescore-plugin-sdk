@@ -14,9 +14,9 @@
     "@kjfsm/musescore-plugin-sdk-types": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.0",
-    "esbuild": "^0.28.1",
-    "tsx": "^4.22.4",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   }

@@ -12,8 +12,8 @@
     "clean": "rm -rf .turbo .cache *.tsbuildinfo"
   },
   "devDependencies": {
-    "@types/node": "^22.20.0",
-    "tsx": "^4.22.4",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   }
