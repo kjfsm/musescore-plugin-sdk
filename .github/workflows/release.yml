@@ -1,7 +1,7 @@
 name: Release
 
 # main への push で Version Packages PR を作り直す。その PR のマージでは、CI(ci.yml)を回し、通ったときだけ
-# npm へ公開してタグと GitHub Release を作る。
+# npm と souko へ公開してタグと GitHub Release を作る。
 # PR は GITHUB_TOKEN で作るので、その PR では CI が起動しない。検証がマージ後にあるのはこのため。
 # 落ちたときは、changeset を付けずに直して main へ入れると、同じ版をもう一度検証して出す。
 # npm の公開は Trusted Publisher(OIDC)で行う。npmjs.com の各パッケージに、このファイル名(release.yml)を登録してある前提。
@@ -116,8 +116,8 @@ jobs:
 
   souko:
     needs: [version, verify]
-    # 出す版が無い push では verify が、手動の起動では version も skipped になる。どちらでも出す。
-    if: "!cancelled() && needs.version.result != 'failure' && needs.verify.result != 'failure'"
+    # push では検証が通ったときだけ出す。手動の起動では version と verify が skipped になるので、起動の種類で通す。
+    if: "!cancelled() && (github.event_name == 'workflow_dispatch' || needs.verify.result == 'success')"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -131,15 +131,6 @@ jobs:
           node-version-file: .node-version
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile --prefer-offline
-      # changeset が残っていれば、souko にだけ出す先行版の番号(例: 2.2.0-next-20261210012345)を振る。コミットはしない。
-      - name: 先行版の番号を振る
-        run: |
-          if find .changeset -name '*.md' ! -name README.md | grep -q .; then
-            pnpm changeset version --snapshot next
-          fi
-        env:
-          # @changesets/changelog-github が PR の情報を引く。
-          GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm turbo build --filter="./packages/*"
       # OIDC の交換は npm 11.5.1 から。
       - run: npm install -g npm@11 && npm --version

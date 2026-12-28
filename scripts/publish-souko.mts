@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-// souko を npm の上位集合にする。npm の版を写してから、手元の版(正式版か `next` の先行版)を出す。
+// souko を npm の上位集合にする。npm の版を写してから、手元の版を出す。
 // souko は同じ名前を自分で持つと上流(npm)を見なくなるので、写し漏れた版は souko から消えて見える。
 
 // publishConfig.registry に書くと `changeset publish` まで souko へ向く。
@@ -80,9 +80,9 @@ for (const directory of readdirSync("packages")) {
   }
   const { name, version } = manifest;
   // changeset が残るまま正式版の番号で出すと、版を上げる前の中身がその番号で souko に残る。
-  if (pendingChangesets && isStable(version)) {
+  if (pendingChangesets) {
     throw new Error(
-      `${name}@${version}: changeset が残っている。先行版は changeset version --snapshot で番号を振る`,
+      `${name}@${version}: changeset が残っている。Version Packages PR をマージしてから出す`,
     );
   }
 
@@ -96,9 +96,6 @@ for (const directory of readdirSync("packages")) {
   let latest = [...hosted].filter(isStable).sort(compareStable).at(-1);
   // 古い版を後から出すと latest が巻き戻るので、souko の latest より古い版には別の dist-tag を付ける。
   const tagFor = (v: string) => {
-    if (!isStable(v)) {
-      return "next";
-    }
     if (latest && compareStable(v, latest) < 0) {
       return "backport";
     }
