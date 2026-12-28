@@ -53,10 +53,9 @@ paths:
 
 ## 公開先
 
-- npm(`release` の job)には正式版だけを出す。souko(`https://pkg.souko.kjfsm.net/npm-private/`、`souko` の job と `scripts/publish-souko.mts`)には正式版と先行版を出す。
+- npm(`publish` の job)と souko(`https://pkg.souko.kjfsm.net/npm-private/`、`souko` の job と `scripts/publish-souko.mts`)に、正式版だけを出す。どちらも Version Packages PR のマージのあと、検証が通ったときに動く。main へのマージだけでは何も公開しない。
 - souko は npm の上位集合にする。souko の `@kjfsm` は npm を上流に持つが、同じ名前を自分で持つと上流を見なくなる。そのため `souko` の job は毎回、npm にあって souko に無い版を npm の tarball のまま写してから、手元の版を出す。
-- 先行版: changeset が残る main への push では、`changeset version --snapshot next` で `x.y.z-next-<時刻>` を振り、souko にだけ dist-tag `next` で出す(コミットはしない)。使う側は `@kjfsm/musescore-plugin-sdk-types@next` で入れる。
-- 片方だけ失敗したら、その job を再実行するか、Release を `workflow_dispatch` で走らせれば揃う(dispatch では `souko` の job だけが動く)。
+- 片方だけ失敗したら、その job を再実行するか、Release を `workflow_dispatch` で走らせれば揃う(dispatch では `souko` の job だけが動く。main に changeset が残っている間は、版を上げる前の番号で出さないように止まる)。
 - souko へは OIDC で出す。secret の `SOUKO_TOKEN`(組織の read トークン `kjfsm-read`)は、souko が持つ版の確認にだけ使う。souko の `latest` より古い正式版は、dist-tag `backport` で出して `latest` を巻き戻さない。
 
 ## helpers の追従
